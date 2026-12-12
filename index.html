@@ -380,7 +380,7 @@ const T = {
     visit:"visit the site →", watch:"watch with sound", close:"close ✕", img:"project image goes here", soon:"soon",
     camTitle:"Things I pointed<br><s>my camera</s> at", camNote:"I love taking pictures", camScribble:"shot on film",
     cTitle:"Contact", lName:"Name", lMail:"Email", lMsg:"Message", send:"Send it",
-    sent:"Thanks! Your message reached me, I'll get back to you soon.", sending:"Sending…", fail:"The message didn't go through. Check your connection and try again.", missing:"Please fill in your name, a valid email and a message.", cover:"LET'S<br>MAKE<br>SOMETHING", im:"i'm hessah",
+    sent:"Thanks! Your message reached me, I'll get back to you soon.", sending:"Sending…", fail:"The message didn't go through. Check your connection and try again.", missing:"Please fill in your name, a valid email and a message.", needName:"Please write your name.", needMail:"Please check your email address, it should look like name@example.com.", needMsg:"Please write a message.", cover:"LET'S<br>MAKE<br>SOMETHING", im:"i'm hessah",
     foot:"made by hessah alazzaz · 2026", copied:"copied ✓" },
   ar:{ dir:"rtl", lang:"EN", nav:["أعمالي","صوري","تواصل"], big:"ملف أعمال", hi:"أنا حصه",
     sub:"أدرس الصحافة الرقمية مع تخصص فرعي في الابتكار وريادة الأعمال. أكتب الأخبار والمقالات، وأصمم الهويات البصرية، وأبني المواقع الإخبارية والمنتجات الرقمية بالذكاء الاصطناعي.",
@@ -388,7 +388,7 @@ const T = {
     visit:"زيارة الموقع ←", watch:"شاهد بالصوت", close:"إغلاق ✕", img:"مكان صورة المشروع", soon:"قريبًا",
     camTitle:"أشياء وجهت لها<br><s>كاميرتي</s>", camNote:"أحب أصور", camScribble:"صوّرتها بفيلم",
     cTitle:"للتواصل", lName:"الاسم", lMail:"البريد", lMsg:"الرسالة", send:"إرسال",
-    sent:"شكرًا! وصلتني رسالتك وسأرد عليك قريبًا.", sending:"جاري الإرسال…", fail:"ما انرسلت الرسالة. تأكد من الاتصال وجرّب مرة ثانية.", missing:"اكتب اسمك وبريدك الإلكتروني ورسالتك.", cover:"للتواصل", im:"أنا حصه",
+    sent:"شكرًا! وصلتني رسالتك وسأرد عليك قريبًا.", sending:"جاري الإرسال…", fail:"ما انرسلت الرسالة. تأكد من الاتصال وجرّب مرة ثانية.", missing:"اكتب اسمك وبريدك الإلكتروني ورسالتك.", needName:"اكتب اسمك.", needMail:"تأكد من البريد الإلكتروني، لازم يكون مثل name@example.com", needMsg:"اكتب رسالتك.", cover:"للتواصل", im:"أنا حصه",
     foot:"صنعته حصه العزاز · ٢٠٢٦", copied:"تم النسخ ✓" }
 };
 const P = [
@@ -695,7 +695,8 @@ $("form").addEventListener("submit", async e => {
   const t = T[lang], out = $("sent"), btn = $("send");
   const name = $("fName").value.trim(), email = $("fMail").value.trim(), message = $("fMsg").value.trim();
   out.hidden = false;
-  if(!name || !message || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ out.textContent = t.missing; return; }
+  const bad = !name ? "fName" : !/\S+@\S+/.test(email) ? "fMail" : !message ? "fMsg" : null;
+  if(bad){ out.textContent = t[bad === "fName" ? "needName" : bad === "fMail" ? "needMail" : "needMsg"]; $(bad).focus(); return; }
   btn.disabled = true; out.textContent = t.sending;
   try{
     const res = await fetch("https://api.web3forms.com/submit", {method:"POST", headers:{"Content-Type":"application/json", Accept:"application/json"},
